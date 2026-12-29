@@ -1,0 +1,23 @@
+/* Additive overlay: no changes to map layout or attribution colors. */
+.source-activity{position:absolute;z-index:10;right:76px;bottom:clamp(100px,17vh,175px);width:min(320px,calc(100vw - 32px));color:#e0ece6;font:12px/1.4 system-ui,sans-serif}
+.source-activity summary{cursor:pointer;width:max-content;max-width:100%;margin-left:auto;padding:.48rem .7rem;border:1px solid #496256;border-radius:6px;background:#121d19;font-weight:650}
+.source-activity summary span{margin-left:.5rem;color:#acd1bf;font-size:11px}
+.source-activity-body{margin-top:.38rem;background:#101917;border:1px solid #496256;border-top:2px solid #9ebdad;border-radius:5px;padding:.7rem .85rem;max-height:calc(65dvh - 70px);overflow:auto;box-shadow:0 12px 35px #0008;overscroll-behavior:contain}
+.source-job{padding:.42rem 0;border-bottom:1px solid #2c4037}
+.source-job-heading{display:flex;justify-content:space-between;gap:.6rem;font-weight:650}
+.source-job-heading span{color:#a8c5b8;font-size:11px;text-align:right}
+.source-job[data-state="failed"] .source-job-heading span{color:#f2aaa3}
+.source-job[data-state="partial"] .source-job-heading span{color:#efcc89}
+.source-job p,.source-activity-note{margin:.24rem 0;color:#b2c6bd;overflow-wrap:anywhere}
+.source-activity-note{font-size:11px;margin-top:.5rem}
+.source-job progress{display:block;width:100%;height:.53rem;margin:.34rem 0;accent-color:#a1cdb7}
+.source-job progress[hidden]{display:none}
+.source-activity summary:focus-visible{outline:2px solid #bce3d0;outline-offset:2px}
+#sourceActivityConnection{color:#efcc89;margin-bottom:.4rem}
+@media(max-width:660px){.source-activity{right:16px;bottom:26px}}
+/* A fixed patterned bar stays visible even with reduced motion enabled. */
+.source-job progress[data-measured="false"]{appearance:none;-webkit-appearance:none;background:repeating-linear-gradient(120deg,#324b41 0 8px,#87b39f 8px 12px);border:1px solid #7ca792;border-radius:3px;color:transparent}
+.source-job progress[data-measured="false"]::-webkit-progress-bar{background:transparent}
+.source-job progress[data-measured="false"]::-webkit-progress-value{background:transparent}
+.source-job progress[data-measured="false"]::-moz-progress-bar{background:transparent}
+

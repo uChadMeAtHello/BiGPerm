@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+*.log
+/data/
+/secrets/
+/bigperm_enrichment_timing.py
+fixtures/full_feature_xpanse_test_ips.txt
+fixtures/test_subset_book1_ips.txt

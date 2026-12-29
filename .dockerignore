@@ -1,0 +1,7 @@
+__pycache__
+*.pyc
+.pytest_cache
+.git
+fixtures/full_feature_xpanse_test_ips.txt
+fixtures/test_subset_book1_ips.txt
+bigperm_enrichment_timing.py

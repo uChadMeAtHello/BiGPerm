@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BiGPerm — Orbital Topology</title>
+  <link rel="stylesheet" href="/static/app.css?v=8.8.6">
+  <link rel="stylesheet" href="/static/source_activity.css?v=8.8.6">
+  <link rel="stylesheet" href="/static/loaded_ips.css?v=8.8.6">
+  <meta name="bigperm-build" content="8.8.6-shodan-xpanse">
+</head>
+<body>
+  <main class="app">
+    <canvas id="orrery" aria-label="Interactive orbital network topology"></canvas>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">Local control-plane observatory</div>
+        <h1><span class="wordmark">BiG<i>Perm</i></span> <span id="versionStamp" class="ver-stamp">v8.8.6</span></h1>
+      </div>
+      <nav class="view-switch" aria-label="Topology detail level">
+        <button class="active" data-level="asn" type="button">Overview</button>
+        <button data-level="env" type="button">Environments</button>
+        <button data-level="device" type="button">Devices</button>
+      </nav>
+      <div class="status">
+        <strong id="snapshot">Blank canvas</strong>
+        <div class="stamp" id="substatus">local-only listener · 127.0.0.1</div>
+      </div>
+    </header>
+
+    <section class="view-tools" aria-label="View controls">
+      <div id="overview-tools" class="subcontrols">
+        <button class="active" data-toggle="orgContours" type="button">DAO constellations</button>
+        <button class="active" data-toggle="asnCards" type="button">ASN cards</button>
+        <button class="active" data-toggle="adjacencies" type="button">Adjacencies</button>
+        <button class="active" data-toggle="volumes" type="button">Link volume</button>
+        <button class="active" id="peerModeBtn" type="button">Peers: Auto fan-out</button>
+      </div>
+      <div id="env-tools" class="subcontrols" hidden>
+        <button class="active" data-toggle="envLabels" type="button">Provider / region</button>
+        <button class="active" data-toggle="envTotals" type="button">Host totals</button>
+      </div>
+      <div id="device-tools" class="subcontrols" hidden>
+        <button class="active" data-toggle="hostname" type="button">Hostname</button>
+        <button class="active" data-toggle="ip" type="button">IP address</button>
+        <button class="active" data-toggle="iface" type="button">Service / Port</button>
+        <button data-toggle="prefix" type="button">Prefix</button>
+        <button class="active" data-toggle="routers" type="button">Routers</button>
+        <button class="active" data-toggle="firewalls" type="button">Firewalls</button>
+        <button class="active" data-toggle="servers" type="button">Servers</button>
+      </div>
+      <div id="env-filter-bar" class="subcontrols env-filter-bar" aria-label="Filter by environment provider" hidden></div>
+      <div id="controlHint" class="control-hint">
+        drag: rotate 3d orbit · click asn: fan out all peers · ctrl+drag: move bubble · wheel: zoom
+      </div>
+    </section>
+
+    <div class="utility" aria-label="Utility controls">
+      <button class="iconbtn" id="findbtn" type="button" title="Find ASN, DAO, CAIDA org, hostname, or IP"><b>⌕</b></button>
+      <button class="iconbtn" id="xpansebtn" type="button" title="Cortex Xpanse API Connection (Bring Your Own Key)"><b>🔑</b></button>
+      <button class="iconbtn" id="inventorybtn" type="button" title="Type IPs/CIDRs or Import File &amp; Enrich"><b>⇧</b></button>
+      <button class="iconbtn" id="editbtn" type="button" title="Drag ASN bubbles, DAO hubs, or orbits (or hold Ctrl + Drag anytime)"><b>✦</b></button>
+      <button class="iconbtn" id="autorotate" type="button" title="Toggle orbital auto-rotation"><b>◌</b></button>
+      <button class="iconbtn" id="reset" type="button" title="Reset camera &amp; fit field"><b>↶</b></button>
+      <button class="iconbtn" id="clearLayout" type="button" title="Reset dragged bubble positions"><b>⌫</b></button>
+      <button class="iconbtn" id="clearCanvasBtn" type="button" title="Clear topology &amp; reset back to displaying nothing"><b>⊘</b></button>
+      <button class="iconbtn" id="refreshCaida" type="button" title="Refresh CAIDA AS-to-Organization dataset"><b>↻</b></button>
+      <button class="iconbtn" id="legendbtn" type="button" title="Visual key"><b>i</b></button>
+      <button class="iconbtn" id="helpbtn" type="button" title="Controls"><b>?</b></button>
+    </div>
+
+    <div id="findbox" class="findbox">
+      <label for="findInput">Filter orbital field (ASN, DAO, CAIDA, IP)</label>
+      <input id="findInput" type="search" placeholder="Type to highlight matching nodes…" autocomplete="off">
+    </div>
+
+    <div id="editnote" class="editnote">
+      Layout drag active — drag any ASN bubble, DAO constellation hub, or orbit ring.
+    </div>
+
+    <!-- Selection Dossier -->
+    <aside id="dossier" class="dossier" aria-live="polite">
+      <button class="close" id="closeDossier" type="button" aria-label="Close dossier">&times;</button>
+      <div class="kind" id="dkind"></div>
+      <h2 id="dtitle"></h2>
+      <div class="facts" id="facts"></div>
+
+      <div id="asnTabsWrap" class="dossier-tabs-wrap" hidden>
+        <div class="dossier-tabs">
+          <button id="tabNeighborsBtn" class="active" type="button">Neighbors (<span id="nbCount">0</span>)</button>
+          <button id="tabRangesBtn" type="button">Local ranges (<span id="rngCount">0</span>)</button>
+        </div>
+
+        <section id="neighborsSection" class="detail">
+          <div class="drawer-actions">
+            <button id="pinTop5Btn" type="button">+ Top 5</button>
+            <button id="pinAllBtn" type="button">+ Pin All</button>
+            <button id="clearPinsBtn" type="button">Unpin</button>
+            <button id="togglePeersDossierBtn" type="button">DAO only</button>
+          </div>
+          <div class="scope-pills" aria-label="Neighbor class filter">
+            <button class="active" data-nbscope="all" type="button">All</button>
+            <button data-nbscope="dao" type="button">★ DAO (<span id="nbDaoCount">0</span>)</button>
+            <button data-nbscope="ext" type="button">External (<span id="nbExtCount">0</span>)</button>
+          </div>
+          <input id="nbFilterInput" class="drawer-search" type="search" placeholder="Filter peers by ASN, DAO, or CAIDA…">
+          <div id="neighborsList" class="drawer-list"></div>
+        </section>
+
+        <section id="rangesSection" class="detail" hidden>
+          <div id="rangesList" class="drawer-list"></div>
+          <button id="moreRangesBtn" class="more-btn" type="button" hidden>Load next 25 ranges</button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Per-User Cortex Xpanse API Credentials & Direct Sync Modal (🔑) -->
+    <aside id="xpanseModal" class="inventory">
+      <button class="close" id="xpanseClose" type="button" aria-label="Close Xpanse panel">&times;</button>
+      <div class="kind">Bring-your-own-key integration</div>
+      <h2>Cortex Xpanse API</h2>
+      <p>Enter your own Xpanse API endpoint &amp; key (Standard or Advanced auto-detected). Credentials stay in your local session only unless saved below.</p>
+
+      <label class="field-lbl" for="xpUrlInput">Xpanse API URL or FQDN</label>
+      <input id="xpUrlInput" class="text-inp" type="text" placeholder="https://api-<tenant>.crtx...paloaltonetworks.com" autocomplete="off">
+
+      <div class="two-col">
+        <div>
+          <label class="field-lbl" for="xpKeyIdInput">API Key ID</label>
+          <input id="xpKeyIdInput" class="text-inp" type="text" placeholder="e.g. 140" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-lbl" for="xpSecretInput">API Key Secret</label>
+          <input id="xpSecretInput" class="text-inp" type="password" placeholder="Paste key secret…" autocomplete="new-password">
+        </div>
+      </div>
+
+      <label class="force-row">
+        <input id="xpRememberCheck" type="checkbox">
+        <span>Remember key in my local workstation profile (.bigperm_data)</span>
+      </label>
+
+      <div class="inventory-actions">
+        <button id="xpConnectBtn" type="button">Test &amp; connect</button>
+        <button id="xpDisconnectBtn" class="danger-subtle" type="button">Disconnect / clear key</button>
+      </div>
+
+      <div id="xpConnStatus" class="job-status">
+        <strong id="xpConnTitle">Status: Not connected</strong>
+        <span id="xpConnDetail">Enter your own API key above to enable live Cloud/On-Prem enrichment.</span>
+      </div>
+
+      <div class="divider-line"></div>
+      <label class="field-lbl" for="xpDaoFilter">Optional: Pull owned ranges directly from Xpanse</label>
+      <input id="xpDaoFilter" class="text-inp" type="text" placeholder="Filter by DAO (e.g. ARCYBER) or leave blank…" autocomplete="off">
+      <div class="inventory-actions">
+        <button id="xpPullDirectBtn" type="button">Pull Xpanse ranges + environments</button>
+      </div>
+    </aside>
+
+    <!-- Local Inventory, Direct Typed IPs/CIDRs & Fusion Panel (⇧) -->
+    <aside id="inventory" class="inventory">
+      <button class="close" id="inventoryClose" type="button" aria-label="Close inventory panel">&times;</button>
+      <div class="kind">Type IPs / CIDRs or upload file</div>
+      <h2>Import &amp; enrich topology</h2>
+
+      <label class="field-lbl" for="manualIpInput">Option A — Type or paste IPs / CIDRs / Ranges (comma or newline)</label>
+      <textarea id="manualIpInput" class="ip-textarea" rows="3" placeholder="e.g. 164.214.75.0/24, 104.28.251.192&#10;139.5.39.0 - 139.5.39.31"></textarea>
+      <div class="inventory-actions">
+        <button id="manualIpImportBtn" type="button">Load typed IPs / CIDRs</button>
+        <button id="loadDemoBtn" type="button">Load demo fixture</button>
+      </div>
+
+      <div class="divider-line"></div>
+      <label class="field-lbl" for="inventoryFile">Option B — Upload CSV / JSON / TXT file</label>
+      <input id="inventoryFile" type="file" accept=".csv,.json,.txt">
+      <div id="inventoryName" class="file-name">No file selected</div>
+      <div class="inventory-actions">
+        <button id="inventoryImport" type="button">Import selected file</button>
+      </div>
+
+      <div class="divider-line"></div>
+      <div class="inventory-actions">
+        <button id="xpanseEnrichBtn" type="button" title="Auto-loads any typed IPs above, checks Xpanse DODIN vs External, &amp; fuses RIPE RIS">Enrich Xpanse + RIPE</button>
+        <button id="observedBuild" type="button" title="Build RIPE RIS BGP peers only">RIPE RIS only</button>
+      </div>
+
+      <div class="inventory-actions">
+        <button id="togglePeersPanelBtn" type="button">DAO ASNs only</button>
+        <button id="clearWorkspacePanelBtn" class="danger-subtle" type="button">Clear canvas</button>
+      </div>
+
+      <div class="caida-file-actions" role="group" aria-label="CAIDA snapshot file">
+          <button type="button" class="caida-file-control" id="caidaImport883">Import CAIDA Snapshot</button>
+          <a class="caida-file-control" href="https://data.caida.org/datasets/as-organizations/versions/"
+             target="_blank" rel="noopener noreferrer">Download CAIDA Snapshot</a>
+          <input id="caidaFile883" type="file" accept=".gz,application/gzip" hidden>
+        </div>
+      <span id="caidaImportNote883" class="caida-operation-note" role="status"></span>
+
+      <label class="force-row">
+        <input id="forceRefreshCheck" type="checkbox">
+        <span>Force fresh RIPE RIS query (bypass snapshot cache)</span>
+      </label>
+
+      <div id="jobStatus" class="job-status" hidden>
+        <strong id="jobTitle">Pipeline status</strong>
+        <span id="jobDetail">Idle</span>
+      </div>
+      <div id="bp885ShodanControls" role="group" aria-label="Shodan controls">
+        <div id="bp885ShodanSession"></div>
+      <button id="bp88ShodanLayer" type="button" aria-pressed="false" aria-describedby="bp88ShodanLayerKey">
+        Shodan observations <span data-bp88-state aria-hidden="true">Off</span>
+      </button>
+        <p id="bp88ShodanLayerStatus" role="status" hidden></p>
+      </div>
+    </aside>
+
+    <button id="loadedIpsToggle" type="button" class="loaded-ips-toggle" aria-expanded="false" aria-controls="loadedIpsPanel">Loaded IPs</button>
+    <aside id="loadedIpsPanel" class="loaded-ips" aria-labelledby="loadedIpsHeading" hidden>
+      <header class="loaded-ips-header">
+        <div><div class="kind">Inventory / Xpanse API</div><h2 id="loadedIpsHeading">Loaded IPs</h2></div>
+        <button id="loadedIpsClose" type="button" aria-label="Close Loaded IPs">Close</button>
+      </header>
+      <p class="loaded-ips-note">One row per loaded entry. DAO values come from the connected Xpanse API, not the import. Public routing is checked separately.</p>
+      <div id="loadedIpsSummary" class="loaded-ips-summary" role="status" aria-live="polite"></div>
+      <div class="loaded-ips-filters">
+        <label>Search <input id="loadedIpsSearch" type="search" maxlength="96" placeholder="IP, DAO, or ASN" autocomplete="off"></label>
+        <label>Xpanse status <select id="loadedIpsFilter">
+          <option value="all">All statuses</option><option value="named">Matched · named DAO</option>
+          <option value="unknown_dao">Matched · DAO unknown</option><option value="multiple">Multiple DAO values</option>
+          <option value="partial">Partial coverage</option><option value="no_match">No match in checked scope</option>
+          <option value="incomplete">Lookup incomplete</option> <option value="owned_range_miss">Not found (limited check)</option><option value="unchecked">Not checked</option>
+        </select></label>
+      </div>
+      <div class="loaded-ips-scroll">
+        <table aria-label="Loaded IPs and enrichment"><thead><tr><th scope="col">IP / range</th><th scope="col">Xpanse / DAO</th><th scope="col">RIPE RIS origin</th></tr></thead><tbody id="loadedIpsRows"></tbody></table>
+      </div>
+      <footer class="loaded-ips-pages"><button id="loadedIpsPrev" type="button" disabled>Previous</button><span id="loadedIpsPage"></span><button id="loadedIpsNext" type="button" disabled>Next</button></footer>
+    </aside>
+
+    <aside id="legend" class="legend">
+      <h2>Visual key</h2>
+      <p><i class="asn-dot"></i><b>Named DAO</b> — solid DAO ring; <i class="xp-unk-dot"></i><b>Unknown DAO</b> — in Xpanse.</p>
+      <p><i class="not-xp-dot"></i><b>No match in checked Xpanse scope</b> — does not establish ownership.</p>
+      <p><i class="bridge-dot"></i><b>External BGP bridge</b> — shared carrier (&ge;2 DAOs).</p>
+      <p><i class="router-dot"></i><b>Router</b> circle · <i class="fw-dot"></i><b>Firewall</b> square · <i class="srv-dot"></i><b>Server</b> diamond.</p>
+      <p><span class="keyline"></span><b>Solid arc</b> — 1-hop DAO; <span class="keyline-dash"></span><b>Dashed arc</b> — multi-hop DAO.</p>
+      <p><span class="bp88-shodan-icon" aria-hidden="true"></span><b>Look up in Shodan</b> — next to an eligible address in Loaded IPs.</p>
+      <p id="bp88ShodanLayerKey"><span class="bp88-marker-key" aria-hidden="true">◆</span> Historical: Overview badges count matching IPs. Device badges count distinct port numbers and observed port/transport pairs; click a badge or diamond for details. Toggle the overlay in Import &amp; enrich topology.</p>
+      <p><b>Not found in Xpanse</b> — no match in the checks that completed. Check Evidence for any unfinished source.</p>
+    </aside>
+
+    <aside id="help" class="help">
+      <h2>Orbital controls</h2>
+      <p><b>⇧ button</b> — type/paste comma or newline IPs/CIDRs (or upload a file), then click <i>Enrich Xpanse + RIPE</i>.</p>
+      <p><b>🔑 button</b> — connect your personal Cortex Xpanse API key.</p>
+      <p><b>Hover Tier 1/2/3</b> — illuminates full multi-hop path &amp; stepping-stones.</p>
+      <p><b>Drag</b> — rotate 3D orbit; <b>Ctrl + Drag</b> — move bubble; <b>⊘</b> — clear screen.</p>
+    </aside>
+
+    <section class="caption" id="captionBlock">
+      <h2>Orbital relationship field</h2>
+      <p>Clearly distinguishes confirmed DODIN DAOs, in-Xpanse Unknown-DAO space, and external non-Xpanse IPs across live BGP paths.</p>
+    </section>
+
+    <section class="bottomline">
+      <b id="metrics">0 ASNs · 0 observed adjacencies</b><br>
+      <span id="coverage">No inventory loaded</span><br>
+      <span id="caidaStatus">CAIDA mapping: checking…</span>
+        <span id="caidaLive883" class="caida-operation-note" role="status"></span>
+· <span id="xpanseFooter">Xpanse API: disconnected</span> · <span id="bottomVersion">v8.8.6</span>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+    <details id="sourceActivity" class="source-activity">
+      <summary>Data activity <span id="sourceActivityBadge" aria-live="polite">Checking…</span></summary>
+      <section aria-label="Data source progress" class="source-activity-body">
+        <div id="sourceActivityConnection" role="status" hidden></div>
+        <div class="source-job" data-source-job="xpanse">
+          <div class="source-job-heading"><label for="progress-xpanse">Xpanse enrichment</label><span data-job-state></span></div>
+          <progress id="progress-xpanse" aria-describedby="activity-xpanse" max="1" hidden></progress>
+          <p id="activity-xpanse" data-job-detail></p>
+        </div>
+        <div class="source-job" data-source-job="ripe">
+          <div class="source-job-heading"><label for="progress-ripe">RIPE RIS</label><span data-job-state></span></div>
+          <progress id="progress-ripe" aria-describedby="activity-ripe" max="1" hidden></progress>
+          <p id="activity-ripe" data-job-detail></p>
+        </div>
+        <div class="source-job" data-source-job="caida">
+          <div class="source-job-heading"><label for="progress-caida">CAIDA snapshot</label><span data-job-state></span></div>
+          <progress id="progress-caida" aria-describedby="activity-caida" max="1" hidden></progress>
+          <p id="activity-caida" data-job-detail></p>
+        </div>
+        <p class="source-activity-note">Counts reflect the current step, not the whole run.</p>
+      </section>
+    </details>
+  </main>
+  <script src="/static/client.js?v=8.8.6" defer></script>
+  <script src="/static/source_activity.js?v=8.8.6" defer></script>
+  <script src="/static/loaded_ips.js?v=8.8.6" defer></script>
+</body>
+</html>

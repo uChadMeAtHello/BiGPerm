@@ -1,0 +1,313 @@
+/* Overlay only; do not move, resize, or re-style the orbital canvas. */
+.loaded-ips-toggle,.loaded-ips button,.loaded-ips input,.loaded-ips select {
+  background:#182522;color:var(--paper,#e8ede8);border:1px solid var(--hair,#34413c);
+  padding:.46rem .62rem;border-radius:4px;font:inherit;
+}
+.loaded-ips-toggle {position:absolute;z-index:9;left:16px;top:124px;font:600 12px system-ui;cursor:pointer}
+.loaded-ips {
+  position:absolute;z-index:11;top:156px;left:16px;width:min(535px,calc(100vw - 32px));
+  max-height:calc(100vh - 172px);display:flex;flex-direction:column;gap:.65rem;
+  padding:.85rem;color:var(--paper,#e8ede8);background:#101717;border:1px solid #40524b;
+  border-top:2px solid #9ab9ac;box-shadow:0 18px 50px #0009;font:12px/1.42 system-ui,sans-serif;
+  overflow:auto;overscroll-behavior:contain;
+}
+.loaded-ips[hidden],.loaded-ips-toggle[hidden]{display:none!important}
+.loaded-ips-header,.loaded-ips-pages {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.loaded-ips h2 {margin:.14rem 0;font-size:1.15rem}.loaded-ips-note,.loaded-ips-summary{margin:0;color:#adbfba}
+.loaded-ips-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.loaded-ips-filters label{display:grid;gap:.2rem;min-width:0}.loaded-ips input,.loaded-ips select{width:100%;min-width:0}
+.loaded-ips-scroll {overflow:auto;min-height:5rem;overscroll-behavior:contain}
+.loaded-ips table {border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;text-align:left}
+.loaded-ips th,.loaded-ips td {padding:.4rem;vertical-align:top;border-bottom:1px solid #283631;overflow-wrap:anywhere}
+.loaded-ips th{position:sticky;top:0;background:#192420;z-index:1;font-size:.7rem}.loaded-ips th:nth-child(2){width:40%}
+.loaded-ips td small {display:block;color:#b7c5c0;margin-top:.18rem}
+.loaded-ips td[data-state="named"],.loaded-ips td[data-state="unknown_dao"]{color:#b7dfcc}
+.loaded-ips td[data-state="incomplete"],.loaded-ips td[data-state="partial"]{color:#f0ca86}
+.loaded-ips tr[data-state="no_match"] td{background:#35201f;color:#f7b5ae}
+.loaded-ips tr[data-state="no_match"] td:first-child{box-shadow:inset 3px 0 #d96b66}
+.loaded-ips button:not(:disabled),.loaded-ips summary {cursor:pointer}
+.loaded-ips button:disabled {opacity:.55}.loaded-ips details{margin-top:.25rem}
+.loaded-ips :focus-visible,.loaded-ips-toggle:focus-visible{outline:2px solid #bbe5d5;outline-offset:2px}
+@media(max-width:640px),(max-height:530px){.loaded-ips-toggle{top:110px}.loaded-ips{top:145px;max-height:calc(100dvh - 156px)}}
+
+.loaded-ips tr[data-state="unverified_dao"] td{background:#35201f;color:#f7b5ae}
+.loaded-ips tr[data-state="unverified_dao"] td:first-child{box-shadow:inset 3px 0 #d96b66}
+
+.detail-row.not-xp-row{border-left:3px solid #d96b66;background:rgba(217,107,102,.08);padding-left:7px}
+
+/* Incomplete access/coverage is not an external-ownership warning. */
+.loaded-ips tr[data-state="unverified_dao"] td{background:#242e37;color:#c8d2da}
+.loaded-ips tr[data-state="unverified_dao"] td:first-child{box-shadow:inset 3px 0 #909faa}
+.detail-row.incomplete-xp-row{border-left:3px solid #909faa;background:rgba(144,159,170,.09);padding-left:7px}
+.rng-badge-xp-incomplete{color:#c8d2da}
+
+/* BiGPerm 8.5.6 verified Xpanse miss status */
+.loaded-ips tr[data-state="no_match"] td{background:#35201f;color:#f7b5ae}
+.loaded-ips tr[data-state="no_match"] td:first-child{box-shadow:inset 3px 0 #d96b66}
+
+/* BEGIN BiGPerm Shodan panel layout */
+/* Keep the credential block in normal flow, even when the Loaded IPs overlay
+   shrinks or scrolls. Scope these styles to Shodan; the map and table are not
+   part of this layout. */
+#bp885ShodanControls .loaded-ips-shodan {
+  flex: 0 0 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .6rem;
+  padding: .75rem;
+  border: 1px solid #354941;
+  border-radius: 6px;
+  background: #14201d;
+}
+#bp885ShodanControls .loaded-ips-shodan [hidden],
+#bp885ShodanControls .loaded-ips-shodan[hidden],
+#bp885ShodanControls .loaded-ips-shodan-result:empty {
+  display: none !important;
+}
+#bp885ShodanControls .loaded-ips-shodan h3 {
+  margin: 0;
+  color: #e6eee8;
+  font-size: .85rem;
+  line-height: 1.35;
+}
+#bp885ShodanControls .loaded-ips-shodan-key {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .3rem;
+}
+#bp885ShodanControls .loaded-ips-shodan-key label {
+  color: #cbdad3;
+  font-weight: 600;
+}
+#bp885ShodanControls .loaded-ips-shodan input.loaded-ips-shodan-key-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.25rem;
+  margin: 0;
+  background: #101917;
+}
+#bp885ShodanControls .loaded-ips-shodan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .4rem;
+  min-width: 0;
+}
+#bp885ShodanControls .loaded-ips-shodan-actions button {
+  box-sizing: border-box;
+  position: static;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: .4rem .7rem;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#bp885ShodanControls .loaded-ips-shodan-actions .loaded-ips-shodan-primary:not(:disabled) {
+  background: #254238;
+  border-color: #55766a;
+  color: #e9f4ee;
+}
+#bp885ShodanControls .loaded-ips-shodan-note,
+#bp885ShodanControls .loaded-ips-shodan-result,
+#bp885ShodanControls .loaded-ips-shodan-batch {
+  margin: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#bp885ShodanControls .loaded-ips-shodan-batch > p { margin: 0 0 .45rem; }
+#bp885ShodanControls .loaded-ips-shodan-batch > ol { margin-bottom: 0; }
+#bp885ShodanControls .loaded-ips-shodan-batch > ol:empty { display: none; }
+/* END BiGPerm Shodan panel layout */
+
+/* BEGIN BiGPerm 8.7.2 Shodan per-IP results */
+.loaded-ips .loaded-ips-shodan-preview:empty,
+.loaded-ips .loaded-ips-shodan-row[hidden] { display: none !important; }
+.loaded-ips .loaded-ips-shodan-preview p { overflow-wrap: anywhere; }
+.loaded-ips .loaded-ips-shodan-row td {
+  padding: .28rem .55rem .4rem .85rem;
+  background: #14201f;
+  color: #c1d9de;
+  border-inline-start: 2px solid #55747d;
+}
+.loaded-ips .loaded-ips-shodan-row details { margin: 0; }
+.loaded-ips .loaded-ips-shodan-row summary { font-weight: 600; }
+.loaded-ips .loaded-ips-shodan-row p,
+.loaded-ips .loaded-ips-shodan-row ul { margin: .3rem 0 .15rem; }
+.loaded-ips .loaded-ips-shodan-row p,
+.loaded-ips .loaded-ips-shodan-row li { overflow-wrap: anywhere; }
+.loaded-ips .loaded-ips-shodan-row ul { padding-inline-start: 1.2rem; }
+/* END BiGPerm 8.7.2 Shodan per-IP results */
+
+/* BEGIN BiGPerm 8.8.0 compact Shodan action and Visual Key */
+.bp88-shodan-icon {
+  display: inline-block;
+  position: relative;
+  inline-size: 13px;
+  block-size: 13px;
+  flex: 0 0 13px;
+  color: inherit;
+}
+.bp88-shodan-icon::before, .bp88-shodan-icon::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+}
+.bp88-shodan-icon::before {
+  inline-size: 9px;
+  block-size: 9px;
+  inset: 1px auto auto 1px;
+  border: 1.4px solid currentColor;
+  border-radius: 50%;
+}
+.bp88-shodan-icon::after {
+  inline-size: 4px;
+  block-size: 0;
+  inset: 9px auto auto 8px;
+  border-top: 1.4px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: 1px 0;
+}
+.loaded-ips .bp88-ip-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1px 4px;
+  min-width: 0;
+  min-height: 24px;
+}
+.loaded-ips button.bp88-lookup {
+  display: inline-grid;
+  place-items: center;
+  position: static;
+  margin: 0;
+  padding: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  min-height: 24px;
+  min-width: 24px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #dfd0ff;
+}
+.loaded-ips button.bp88-lookup[hidden] { display: none !important; }
+.loaded-ips button.bp88-lookup:hover:not(:disabled),
+.loaded-ips button.bp88-lookup:focus-visible {
+  color: #f7f0ff;
+  background: #252032;
+  border-color: #9382b5;
+}
+#legend .bp88-shodan-icon { vertical-align: -3px; margin-inline-end: 3px; color: #dfd0ff; }
+#legend .bp88-marker-key { color: #dfd0ff; }
+#bp885ShodanControls #bp88ShodanLayer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75em;
+  padding: 4px 8px;
+  min-height: 24px;
+  background: #171421;
+  border: 1px solid #635977;
+  border-radius: 4px;
+  color: #e7ddff;
+  font: 600 10px/1.4 Consolas, "Cascadia Mono", monospace;
+  cursor: pointer;
+}
+#bp885ShodanControls #bp88ShodanLayer:hover, #bp885ShodanControls #bp88ShodanLayer[aria-pressed="true"] {
+  border-color: #bdade1;
+  background: #282238;
+}
+#bp885ShodanControls #bp88ShodanLayer:focus-visible { outline: 2px solid #dfd0ff; outline-offset: 2px; }
+#bp885ShodanControls #bp88ShodanLayerStatus[hidden] { display: none !important; }
+#orrery.bp88-marker-pointer { cursor: pointer; }
+/* END BiGPerm 8.8.0 compact Shodan action and Visual Key */
+
+/* BEGIN BiGPerm 8.8.2 Shodan dossier and orbital navigation */
+.loaded-ips button.bp882-map-address {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 24px;
+  padding: 0 2px;
+  text-align: start;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.loaded-ips button.bp882-map-address:hover,
+.loaded-ips button.bp882-map-address:focus-visible,
+#facts button.bp882-cached-row:focus-visible {
+  outline: 2px solid #d7b2ff;
+  outline-offset: 1px;
+}
+#dossier:has(#bp882ShodanDossier) #facts {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  padding-inline: 3px 6px;
+  padding-block-end: 5px;
+}
+#facts .bp882-shodan-dossier {
+  min-width: 0;
+  padding: 9px 10px;
+  background: #21172f;
+  border: 1px solid #695482;
+  border-inline-start: 3px solid #d7b2ff;
+  border-radius: 5px;
+  color: #f0e5ff;
+  font: 11px/1.45 Consolas, "Cascadia Mono", monospace;
+  overflow-wrap: anywhere;
+}
+#facts .bp882-shodan-dossier h3 { margin: 0 0 4px; font-size: 11px; color: #e3caff; }
+#facts .bp882-shodan-dossier p, #facts .bp882-shodan-dossier ul { margin: 3px 0; }
+#facts .bp882-shodan-dossier ul { padding-inline-start: 1.3em; }
+#facts button.bp882-cached-row {
+  margin-top: 5px;
+  border: 1px solid #8c74a5;
+  border-radius: 3px;
+  padding: 4px 6px;
+  background: #322246;
+  color: #f6eaff;
+  font: inherit;
+  cursor: pointer;
+}
+#facts button.bp882-cached-row:disabled { opacity: .55; cursor: default; }
+#bp885ShodanControls #bp88ShodanLayer[aria-pressed="true"] {
+  background: #51346b;
+  border-color: #d7b2ff;
+  color: #fff4ff;
+}
+/* END BiGPerm 8.8.2 Shodan dossier and orbital navigation */
+
+/* BiGPerm 8.8.4: an evidence-scoped miss, not an external ownership verdict. */
+.loaded-ips tr[data-state="owned_range_miss"] td{background:#35201f;color:#f7b5ae}
+.loaded-ips tr[data-state="owned_range_miss"] td:first-child{box-shadow:inset 3px 0 #d96b66}
+
+/* BiGPerm 8.8.5: keep controls in the existing scrollable import pop-out. */
+#bp885ShodanControls { display: grid; gap: .5rem; margin-top: .75rem; min-width: 0; }
+#bp885ShodanControls .loaded-ips-shodan-key button {
+  width: max-content; max-width: 100%; white-space: normal; text-align: left;
+}
+#bp885ShodanControls .loaded-ips-shodan button:not(#bp88ShodanLayer) {
+  border: 1px solid var(--hair); border-radius: 3px; background: #21332e; color: #e4eee8;
+  font: 600 10px/1.4 Consolas, "Cascadia Mono", monospace; padding: .38rem .55rem;
+}
+#bp885ShodanControls .loaded-ips-shodan button:disabled { opacity: .55; cursor: default; }
+#bp885ShodanControls .loaded-ips-shodan button:focus-visible,
+#bp885ShodanControls .loaded-ips-shodan input:focus-visible { outline: 2px solid #d7b2ff; outline-offset: 1px; }
+#bp885ShodanControls .loaded-ips-shodan-key-input {
+  color: #e7eee9; border: 1px solid var(--hair); border-radius: 3px; padding: .4rem .55rem;
+}
+#bp885ShodanControls .loaded-ips-shodan-preview:empty { display: none; }
+#bp885ShodanControls .loaded-ips-shodan-preview,
+#bp885ShodanControls #bp88ShodanLayerStatus { overflow-wrap: anywhere; }
+#bp885ShodanControls #bp88ShodanLayer { justify-self: start; }
+.loaded-ips .bp885-row-status:empty { display: none; }
